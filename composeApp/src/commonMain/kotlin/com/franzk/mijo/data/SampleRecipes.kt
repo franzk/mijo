@@ -3,6 +3,12 @@ package com.franzk.mijo.data
 import com.franzk.mijo.model.Artwork
 import com.franzk.mijo.model.Ingredient
 import com.franzk.mijo.model.Recipe
+import com.franzk.mijo.model.Step
+import com.franzk.mijo.model.StepIngredient
+
+/** Étape et ingrédients qu'elle utilise, avec la part de chacun (1.0 = la totalité). */
+private fun step(text: String, vararg uses: Pair<String, Double>) =
+    Step(text, uses.map { (name, share) -> StepIngredient(name, share) })
 
 /** Recettes d'exemple pour tester le mode cuisine avant l'arrivée de la saisie. */
 val sampleRecipes = listOf(
@@ -24,13 +30,13 @@ val sampleRecipes = listOf(
             Ingredient("sel et poivre", note = "à volonté"),
         ),
         steps = listOf(
-            "Préchauffez le four à 200 degrés.",
-            "Déroulez la pâte dans un moule à tarte et piquez le fond avec une fourchette.",
-            "Étalez la moutarde sur le fond de tarte, puis parsemez l'emmental râpé.",
-            "Coupez les tomates en rondelles et disposez-les en rosace sur le fromage.",
-            "Salez, poivrez, ajoutez les herbes de Provence et un filet d'huile d'olive.",
-            "Enfournez pour 35 minutes, jusqu'à ce que la pâte soit bien dorée.",
-            "Laissez tiédir 5 minutes avant de servir.",
+            step("Préchauffez le four à 200 degrés."),
+            step("Déroulez la pâte dans un moule à tarte et piquez le fond avec une fourchette.", "pâte brisée" to 1.0),
+            step("Étalez la moutarde sur le fond de tarte, puis parsemez l'emmental râpé.", "moutarde à l'ancienne" to 1.0, "emmental râpé" to 1.0),
+            step("Coupez les tomates en rondelles et disposez-les en rosace sur le fromage.", "tomates" to 1.0),
+            step("Salez, poivrez, ajoutez les herbes de Provence et un filet d'huile d'olive.", "herbes de Provence" to 1.0, "huile d'olive" to 1.0),
+            step("Enfournez pour 35 minutes, jusqu'à ce que la pâte soit bien dorée."),
+            step("Laissez tiédir 5 minutes avant de servir."),
         ),
         tips = "Laissez dégorger les tomates coupées 10 minutes sur du papier absorbant : la pâte restera croustillante.",
         artwork = Artwork("🍅", 0xFFF2C14EL, 0xFFD9534FL),
@@ -53,13 +59,13 @@ val sampleRecipes = listOf(
             Ingredient("sel", 1.0, "pincée"),
         ),
         steps = listOf(
-            "Versez la farine, le sucre et le sel dans un saladier, puis creusez un puits au centre.",
-            "Cassez les œufs dans le puits et mélangez au fouet en ramenant peu à peu la farine.",
-            "Versez le lait petit à petit en fouettant, pour éviter les grumeaux.",
-            "Ajoutez le beurre fondu et mélangez une dernière fois.",
-            "Couvrez et laissez reposer la pâte une heure.",
-            "Faites chauffer une poêle légèrement beurrée, versez une petite louche de pâte et étalez-la.",
-            "Retournez la crêpe quand les bords se détachent, et laissez cuire encore une minute.",
+            step("Versez la farine, le sucre et le sel dans un saladier, puis creusez un puits au centre.", "farine" to 1.0, "sucre" to 1.0, "sel" to 1.0),
+            step("Cassez les œufs dans le puits et mélangez au fouet en ramenant peu à peu la farine.", "œufs" to 1.0),
+            step("Versez le lait petit à petit en fouettant, pour éviter les grumeaux.", "lait" to 1.0),
+            step("Ajoutez le beurre fondu et mélangez une dernière fois.", "beurre fondu" to 1.0),
+            step("Couvrez et laissez reposer la pâte une heure."),
+            step("Faites chauffer une poêle légèrement beurrée, versez une petite louche de pâte et étalez-la."),
+            step("Retournez la crêpe quand les bords se détachent, et laissez cuire encore une minute."),
         ),
         tips = "Un trait de rhum ou de fleur d'oranger dans la pâte, et c'est la fête.",
         favorite = true,
@@ -84,11 +90,11 @@ val sampleRecipes = listOf(
             Ingredient("sel et poivre", note = "à volonté"),
         ),
         steps = listOf(
-            "Épluchez le potiron et les pommes de terre, puis coupez-les en cubes.",
-            "Émincez l'oignon et faites-le revenir dans une casserole avec un peu de beurre.",
-            "Ajoutez les légumes et couvrez avec le bouillon.",
-            "Laissez cuire 25 minutes à feu moyen, jusqu'à ce que les légumes soient tendres.",
-            "Mixez finement, puis ajoutez la crème, la muscade, le sel et le poivre.",
+            step("Épluchez le potiron et les pommes de terre, puis coupez-les en cubes.", "potiron" to 1.0, "pommes de terre" to 1.0),
+            step("Émincez l'oignon et faites-le revenir dans une casserole avec un peu de beurre.", "oignon" to 1.0),
+            step("Ajoutez les légumes et couvrez avec le bouillon.", "bouillon de légumes" to 1.0),
+            step("Laissez cuire 25 minutes à feu moyen, jusqu'à ce que les légumes soient tendres."),
+            step("Mixez finement, puis ajoutez la crème, la muscade, le sel et le poivre.", "crème fraîche" to 1.0),
         ),
         rating = 4,
         artwork = Artwork("🎃", 0xFFF6C177L, 0xFFD9822BL),
@@ -110,12 +116,12 @@ val sampleRecipes = listOf(
             Ingredient("levure chimique", 1.0, "sachet"),
         ),
         steps = listOf(
-            "Préchauffez le four à 180 degrés et beurrez un moule.",
-            "Videz le yaourt dans un saladier, puis gardez le pot pour mesurer le reste.",
-            "Ajoutez le sucre et les œufs, et mélangez bien.",
-            "Incorporez la farine et la levure, puis l'huile.",
-            "Versez la pâte dans le moule et enfournez pour 35 minutes.",
-            "Vérifiez la cuisson avec la pointe d'un couteau : elle doit ressortir sèche.",
+            step("Préchauffez le four à 180 degrés et beurrez un moule."),
+            step("Videz le yaourt dans un saladier, puis gardez le pot pour mesurer le reste.", "yaourt nature" to 1.0),
+            step("Ajoutez le sucre et les œufs, et mélangez bien.", "sucre" to 1.0, "œufs" to 1.0),
+            step("Incorporez la farine et la levure, puis l'huile.", "farine" to 1.0, "levure chimique" to 1.0, "huile" to 1.0),
+            step("Versez la pâte dans le moule et enfournez pour 35 minutes."),
+            step("Vérifiez la cuisson avec la pointe d'un couteau : elle doit ressortir sèche."),
         ),
         favorite = true,
         artwork = Artwork("🍰", 0xFFFBE7C6L, 0xFFE6B89CL),
@@ -138,12 +144,12 @@ val sampleRecipes = listOf(
             Ingredient("sel et poivre", note = "à volonté"),
         ),
         steps = listOf(
-            "Préchauffez le four à 200 degrés.",
-            "Coupez un citron en quartiers et glissez-le dans le poulet avec l'ail et le thym.",
-            "Badigeonnez le poulet de beurre, puis salez et poivrez généreusement.",
-            "Arrosez du jus du second citron et enfournez pour une heure et quart.",
-            "Arrosez le poulet avec son jus toutes les vingt minutes.",
-            "Laissez reposer dix minutes sous une feuille d'aluminium avant de découper.",
+            step("Préchauffez le four à 200 degrés."),
+            step("Coupez la moitié des citrons en quartiers et glissez-les dans le poulet avec l'ail et le thym.", "citrons" to 0.5, "gousses d'ail" to 1.0, "thym" to 1.0),
+            step("Badigeonnez le poulet de beurre, puis salez et poivrez généreusement.", "beurre mou" to 1.0),
+            step("Arrosez du jus des citrons restants et enfournez pour une heure et quart.", "citrons" to 0.5),
+            step("Arrosez le poulet avec son jus toutes les vingt minutes."),
+            step("Laissez reposer dix minutes sous une feuille d'aluminium avant de découper."),
         ),
         rating = 4,
         artwork = Artwork("🍋", 0xFFF3E59BL, 0xFFC9A227L),

@@ -28,6 +28,11 @@ class RecipeBook(private val store: KeyValueStore) {
         sampleRecipes.forEach { r -> store.getInt(stepKey(r.id))?.let { put(r.id, it) } }
     }
 
+    /** Nombre de personnes choisi, quand il diffère de la recette d'origine. */
+    private val servings = mutableStateMapOf<String, Int>().apply {
+        sampleRecipes.forEach { r -> store.getInt(servingsKey(r.id))?.let { put(r.id, it) } }
+    }
+
     val allTags: List<String> get() = recipes.flatMap { it.tags }.distinct().sorted()
 
     fun byId(id: String): Recipe? = recipes.firstOrNull { it.id == id }
@@ -41,6 +46,18 @@ class RecipeBook(private val store: KeyValueStore) {
     fun setRating(id: String, rating: Int?) = update(id) { r ->
         store.putInt(rateKey(id), rating ?: 0)
         r.copy(rating = rating)
+    }
+
+    fun servingsOf(recipe: Recipe): Int = servings[recipe.id] ?: recipe.servings
+
+    fun setServings(recipe: Recipe, count: Int) {
+        if (count == recipe.servings) {
+            servings.remove(recipe.id)
+            store.remove(servingsKey(recipe.id))
+        } else {
+            servings[recipe.id] = count
+            store.putInt(servingsKey(recipe.id), count)
+        }
     }
 
     fun progressOf(id: String): Int? = progress[id]
@@ -61,5 +78,6 @@ class RecipeBook(private val store: KeyValueStore) {
 
     private fun favKey(id: String) = "fav:$id"
     private fun rateKey(id: String) = "rate:$id"
+    private fun servingsKey(id: String) = "servings:$id"
     private fun stepKey(id: String) = "step:$id"
 }

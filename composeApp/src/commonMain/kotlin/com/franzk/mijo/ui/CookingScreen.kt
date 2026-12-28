@@ -55,6 +55,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -63,6 +64,9 @@ import com.franzk.mijo.cooking.CookingSession
 import com.franzk.mijo.cooking.VoiceCommand
 import com.franzk.mijo.data.RecipeBook
 import com.franzk.mijo.model.Recipe
+import com.franzk.mijo.model.StepQuantity
+import com.franzk.mijo.model.stepQuantities
+import com.franzk.mijo.model.stepSpeech
 import com.franzk.mijo.platform.Host
 import com.franzk.mijo.platform.VoiceEngine
 import com.franzk.mijo.platform.VoiceStatus
@@ -76,7 +80,10 @@ fun CookingScreen(
     host: Host,
     onExit: () -> Unit,
 ) {
-    val session = remember(recipe.id) { CookingSession(recipe.steps, startIndex) }
+    val servings = book.servingsOf(recipe)
+    val session = remember(recipe.id, servings) {
+        CookingSession(recipe.steps.map { recipe.stepSpeech(it, servings) }, startIndex)
+    }
     // Compteur de rafraîchissement : la session n'est pas observable par Compose.
     var revision by remember { mutableIntStateOf(0) }
     val status by voice.status.collectAsState()
@@ -192,11 +199,12 @@ fun CookingScreen(
                         BigButton("Retour à la recette", null, filled = true, onClick = onExit)
                     } else {
                         Text(
-                            recipe.steps[idx],
+                            recipe.steps[idx].text,
                             fontSize = 28.sp,
                             lineHeight = 38.sp,
                             color = MijoColors.Ink,
                         )
+                        StepQuantities(recipe.stepQuantities(recipe.steps[idx], servings), servings)
                     }
                 }
             }
@@ -218,6 +226,34 @@ fun CookingScreen(
             }
             ControlButton(Icons.Filled.SkipNext, "Suivant", primary = true, enabled = !finished, modifier = Modifier.weight(1.3f)) {
                 apply(VoiceCommand.Next)
+            }
+        }
+    }
+}
+
+/** Rappel des quantités sous l'étape, lisible à distance. */
+@Composable
+private fun StepQuantities(quantities: List<StepQuantity>, servings: Int) {
+    if (quantities.isEmpty()) return
+    Spacer(Modifier.height(24.dp))
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(MijoColors.ButterSoft)
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            if (servings == 1) "Pour 1 personne" else "Pour $servings personnes",
+            style = MaterialTheme.typography.labelLarge,
+            color = MijoColors.InkSoft,
+        )
+        quantities.forEach { q ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(q.name, fontSize = 20.sp, lineHeight = 26.sp, color = MijoColors.Ink, modifier = Modifier.weight(1f))
+                Spacer(Modifier.width(12.dp))
+                Text(q.amount, fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold, color = MijoColors.Ink)
             }
         }
     }

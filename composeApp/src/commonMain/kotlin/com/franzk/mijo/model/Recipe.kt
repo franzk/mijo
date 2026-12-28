@@ -8,6 +8,18 @@ data class Ingredient(
     val note: String? = null,
 )
 
+/**
+ * Part d'un ingrédient utilisée dans une étape. [ingredient] est le nom exact
+ * d'un [Ingredient] de la recette ; [share] vaut 1.0 pour la totalité, 0.5 pour la moitié…
+ */
+data class StepIngredient(val ingredient: String, val share: Double = 1.0)
+
+/**
+ * Une étape. Le texte ne contient pas de quantités : elles dépendent du nombre
+ * de personnes et sont calculées à partir de [uses].
+ */
+data class Step(val text: String, val uses: List<StepIngredient> = emptyList())
+
 data class Recipe(
     val id: String,
     val title: String,
@@ -18,7 +30,7 @@ data class Recipe(
     val cookMinutes: Int = 0,
     val restMinutes: Int = 0,
     val ingredients: List<Ingredient> = emptyList(),
-    val steps: List<String> = emptyList(),
+    val steps: List<Step> = emptyList(),
     val tips: String? = null,
     val favorite: Boolean = false,
     /** 1 à 5, null = pas de note */

@@ -19,6 +19,7 @@ Au premier lancement du mode cuisine, l'appli demande l'accès au micro.
 | « Précédent » | étape précédente |
 | « Répète » | relit l'étape |
 
+- Chaque étape rappelle, à l'écran et à voix haute, les quantités des ingrédients utilisés, calculées pour le nombre de personnes choisi.
 - Tout fonctionne sans réseau : la reconnaissance utilise [Vosk](https://alphacephei.com/vosk/) avec un modèle français embarqué, limité à ces trois commandes ; la lecture utilise la voix française du téléphone.
 - L'écoute est coupée pendant la lecture, pour que l'appli ne s'entende pas elle-même.
 - Prérequis : une voix française installée dans *Réglages › Synthèse vocale* (présente par défaut sur la plupart des téléphones).

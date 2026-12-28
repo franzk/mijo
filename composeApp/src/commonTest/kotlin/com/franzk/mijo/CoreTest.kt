@@ -3,11 +3,16 @@ package com.franzk.mijo
 import com.franzk.mijo.cooking.CookingSession
 import com.franzk.mijo.cooking.VoiceCommand
 import com.franzk.mijo.cooking.parseVoiceCommand
+import com.franzk.mijo.data.sampleRecipes
 import com.franzk.mijo.model.Ingredient
 import com.franzk.mijo.model.Recipe
+import com.franzk.mijo.model.Step
+import com.franzk.mijo.model.StepIngredient
 import com.franzk.mijo.model.display
 import com.franzk.mijo.model.formatQuantity
 import com.franzk.mijo.model.matches
+import com.franzk.mijo.model.stepQuantities
+import com.franzk.mijo.model.stepSpeech
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -81,5 +86,48 @@ class CoreTest {
         assertTrue(r.matches("oeufs"))
         assertTrue(r.matches("Farine crêpes"))
         assertFalse(r.matches("tomate"))
+    }
+
+    private val crepes = Recipe(
+        "1", "Crêpes", servings = 4,
+        ingredients = listOf(
+            Ingredient("farine", 250.0, "g"),
+            Ingredient("sucre", 1.0, "c. à soupe"),
+            Ingredient("beurre", 50.0, "g"),
+            Ingredient("sel", note = "à volonté"),
+        ),
+    )
+
+    @Test
+    fun quantitesDeLEtapeSuiventLeNombreDePersonnes() {
+        val step = Step("Mélangez.", listOf(StepIngredient("farine"), StepIngredient("sucre"), StepIngredient("sel")))
+        assertEquals(listOf("Farine" to "375 g", "Sucre" to "1,5 c. à soupe"), crepes.stepQuantities(step, 6).map { it.name to it.amount })
+        assertEquals("Mélangez. Il vous faut : farine, 250 grammes ; sucre, une cuillère à soupe.", crepes.stepSpeech(step, 4))
+        assertEquals("Mélangez. Il vous faut : farine, 500 grammes ; sucre, 2 cuillères à soupe.", crepes.stepSpeech(step, 8))
+    }
+
+    @Test
+    fun ingredientUtiliseEnPlusieursFois() {
+        val step = Step("Ajoutez la moitié du beurre.", listOf(StepIngredient("beurre", 0.5)))
+        assertEquals("25 g", crepes.stepQuantities(step, 4).single().amount)
+        assertEquals("50 g", crepes.stepQuantities(step, 8).single().amount)
+    }
+
+    @Test
+    fun etapeSansQuantite() {
+        assertEquals("Salez.", crepes.stepSpeech(Step("Salez.", listOf(StepIngredient("sel"))), 6))
+        assertEquals("Laissez reposer.", crepes.stepSpeech(Step("Laissez reposer."), 6))
+    }
+
+    @Test
+    fun exemplesCoherents() {
+        for (r in sampleRecipes) {
+            val uses = r.steps.flatMap { it.uses }
+            for (u in uses) assertTrue(r.ingredients.any { it.name == u.ingredient }, "${r.title} : ${u.ingredient}")
+            // Chaque ingrédient quantifié est rappelé, en totalité, au fil des étapes.
+            for (i in r.ingredients.filter { it.quantity != null && it.name != "poulet fermier" }) {
+                assertEquals(1.0, uses.filter { it.ingredient == i.name }.sumOf { it.share }, 1e-9, "${r.title} : ${i.name}")
+            }
+        }
     }
 }

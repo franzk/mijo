@@ -33,10 +33,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,6 +47,7 @@ import com.franzk.mijo.data.RecipeBook
 import com.franzk.mijo.model.Recipe
 import com.franzk.mijo.model.display
 import com.franzk.mijo.model.formatDuration
+import com.franzk.mijo.model.stepQuantities
 
 private val OnGlass = Color(0xFFFFFDF2)
 private val OnGlassSoft = Color(0xCCFFFDF2)
@@ -62,7 +59,7 @@ fun RecipeScreen(
     onClose: () -> Unit,
     onCook: (startIndex: Int) -> Unit,
 ) {
-    var servings by remember(recipe.id) { mutableStateOf(recipe.servings) }
+    val servings = book.servingsOf(recipe)
     val progress = book.progressOf(recipe.id)
 
     Box(Modifier.fillMaxSize().background(MijoColors.Ink)) {
@@ -90,9 +87,9 @@ fun RecipeScreen(
                     Text(recipe.description, style = MaterialTheme.typography.bodyLarge, color = OnGlassSoft)
                 }
                 Spacer(Modifier.height(26.dp))
-                IngredientsSection(recipe, servings) { servings = it }
+                IngredientsSection(recipe, servings) { book.setServings(recipe, it) }
                 Spacer(Modifier.height(26.dp))
-                StepsSection(recipe)
+                StepsSection(recipe, servings)
                 if (!recipe.tips.isNullOrBlank()) {
                     Spacer(Modifier.height(26.dp))
                     Text("Astuces", style = MaterialTheme.typography.titleLarge, color = OnGlass)
@@ -230,7 +227,7 @@ private fun IngredientsSection(recipe: Recipe, servings: Int, onServings: (Int) 
 }
 
 @Composable
-private fun StepsSection(recipe: Recipe) {
+private fun StepsSection(recipe: Recipe, servings: Int) {
     Text("Préparation", style = MaterialTheme.typography.titleLarge, color = OnGlass)
     Spacer(Modifier.height(12.dp))
     recipe.steps.forEachIndexed { i, step ->
@@ -242,7 +239,18 @@ private fun StepsSection(recipe: Recipe) {
                 Text("${i + 1}", style = MaterialTheme.typography.labelLarge, color = MijoColors.Ink)
             }
             Spacer(Modifier.width(14.dp))
-            Text(step, style = MaterialTheme.typography.bodyLarge, color = OnGlass, modifier = Modifier.weight(1f))
+            Column(Modifier.weight(1f)) {
+                Text(step.text, style = MaterialTheme.typography.bodyLarge, color = OnGlass)
+                val quantities = recipe.stepQuantities(step, servings)
+                if (quantities.isNotEmpty()) {
+                    Text(
+                        quantities.joinToString(" · ") { "${it.name} ${it.amount}" },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MijoColors.Butter,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
+            }
         }
     }
 }
